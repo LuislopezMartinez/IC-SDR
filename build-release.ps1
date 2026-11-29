@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [switch]$SkipTests,
-    [string]$Version = '0.30.2'
+    [string]$Version = '0.30.3'
 )
 
 $ErrorActionPreference = 'Stop'

@@ -49,9 +49,10 @@ func parseMACSysinfo(bits []byte) (NetworkInfo, bool) {
 	}
 	n.LocationArea = uint16(bitsToUint(bits, 82, 14))
 	n.ServiceDetails = uint16(bitsToUint(bits, 112, 12))
-	// Real serving-cell SYSINFO announces at least one service and a usable
-	// carrier. Zero-filled remainder must never replace a previously decoded cell.
-	if n.MainCarrier == 0 || n.FrequencyBand == 0 || n.ServiceDetails == 0 || n.DownlinkHz < 100_000_000 {
+	// A usable carrier identifies a real serving-cell SYSINFO. Service details
+	// may legitimately be zero and are not required to resolve carrier numbers
+	// advertised by neighbouring cells.
+	if n.MainCarrier == 0 || n.FrequencyBand == 0 || n.DownlinkHz < 100_000_000 {
 		return NetworkInfo{}, false
 	}
 	return n, true

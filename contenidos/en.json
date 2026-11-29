@@ -1783,7 +1783,8 @@
     "text.tetraUnknownAfterGrace": " · UNCONFIRMED VOICE AFTER GRACE",
     "text.tetraAudioAwaitingConfirmation": "TS%d AWAITING CONFIRMATION",
     "text.tetraAudioPlayingUnconfirmed": "PLAYING TS%d · UNCONFIRMED",
-    "text.tetraAudioPlayingClear": "PLAYING TS%d · CLEAR"
+    "text.tetraAudioPlayingClear": "PLAYING TS%d · CLEAR",
+    "text.scanFitFFT": "FIT FFT"
   },
   "name": "English"
 }

@@ -909,6 +909,7 @@ func (d *Decoder) processMACPayloadLocked(payload []byte, slot int) {
 		case 2:
 			if network, valid := parseMACSysinfo(pdu); valid {
 				d.network = network
+				d.resolvePendingNeighbourFrequenciesLocked()
 				d.state = i18n.Source("text.b8e9cb5666a8")
 			}
 			// Broadcast PDUs occupy their logical channel; remaining decoded
@@ -917,6 +918,22 @@ func (d *Decoder) processMACPayloadLocked(payload []byte, slot int) {
 		default:
 			return
 		}
+	}
+}
+
+func (d *Decoder) resolvePendingNeighbourFrequenciesLocked() {
+	if !d.network.Valid {
+		return
+	}
+	for cellID, neighbour := range d.neighbours {
+		if neighbour.FrequencyHz > 0 {
+			continue
+		}
+		neighbour.FrequencyBand = d.network.FrequencyBand
+		neighbour.FrequencyOffset = d.network.FrequencyOffset
+		neighbour.DuplexSpacing = d.network.DuplexSpacing
+		neighbour.FrequencyHz = carrierFrequency(neighbour.Carrier, d.network)
+		d.neighbours[cellID] = neighbour
 	}
 }
 

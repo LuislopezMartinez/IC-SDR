@@ -159,3 +159,15 @@ func TestScanFitSpanUsesSmallestSupportedSpanWithMargin(t *testing.T) {
 		}
 	}
 }
+
+func TestScanFitButtonUsesCompactTopLeftBounds(t *testing.T) {
+	bounds := scanFitButtonBounds(320, 205, 900)
+	if bounds.X != 328 || bounds.Y != 213 || bounds.Width != 142 || bounds.Height != 24 {
+		t.Fatalf("scan fit button bounds = %#v", bounds)
+	}
+
+	narrow := scanFitButtonBounds(10, 20, 100)
+	if narrow.X != 18 || narrow.Width != 84 || narrow.X+narrow.Width > 110 {
+		t.Fatalf("narrow scan fit button bounds = %#v", narrow)
+	}
+}

@@ -2,7 +2,7 @@
 
 **SDR multimodo para Windows, programado en Go para ofrecer la máxima eficiencia.**
 
-**Versión actual: [v0.30.2](https://github.com/LuislopezMartinez/IC-SDR/releases/tag/v0.30.2)**
+**Versión actual: [v0.30.3](https://github.com/LuislopezMartinez/IC-SDR/releases/tag/v0.30.3)**
 
 IC-SDR reúne recepción, demodulación, análisis de espectro y decodificación de señales digitales en una interfaz de escritorio diseñada para el uso diario.
 
@@ -60,6 +60,12 @@ IC-SDR integra herramientas para recibir y visualizar:
 | Visor web en el móvil | Grabador y audio en directo |
 | --- | --- |
 | <img src="docs/images/ic-sdr-web-movil-00.jpeg" alt="Frecuencia y espectro de IC-SDR en el móvil" width="320"> | <img src="docs/images/ic-sdr-web-movil-01.jpeg" alt="Grabador y audio en directo de IC-SDR en el móvil" width="320"> |
+
+## Novedades de v0.30.3
+
+- TETRA resuelve ahora las frecuencias de celdas vecinas que llegaron antes que la información de sistema, incluso cuando el SYSINFO válido no anuncia servicios.
+- Añadidas pruebas de regresión para SYSINFO sin detalles de servicio y la resolución posterior de vecinos pendientes.
+- El botón para ajustar el FFT al segmento del escáner ocupa menos espacio, se alinea con el contenido y se muestra localizado en todos los idiomas disponibles.
 
 ## Novedades de v0.30.2
 

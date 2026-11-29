@@ -1784,6 +1784,7 @@
     "text.tetraUnknownAfterGrace": "· VOCE UNCONFIRMATO",
     "text.tetraAudioAwaitingConfirmation": "TS%dCONFIRMAZIONE SVILUPPO",
     "text.tetraAudioPlayingUnconfirmed": "IMPIEGAZIONE%d· INCONFIRMATO",
-    "text.tetraAudioPlayingClear": "IMPIEGAZIONE%d· CLEAR"
+    "text.tetraAudioPlayingClear": "IMPIEGAZIONE%d· CLEAR",
+    "text.scanFitFFT": "ADATTA FFT"
   }
 }

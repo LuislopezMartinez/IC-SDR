@@ -1784,6 +1784,7 @@
     "text.tetraUnknownAfterGrace": " · VOZ NO CONFIRMADA TRAS ESPERA",
     "text.tetraAudioAwaitingConfirmation": "TS%d ESPERANDO CONFIRMACIÓN",
     "text.tetraAudioPlayingUnconfirmed": "REPRODUCIENDO TS%d · NO CONFIRMADO",
-    "text.tetraAudioPlayingClear": "REPRODUCIENDO TS%d · ABIERTO"
+    "text.tetraAudioPlayingClear": "REPRODUCIENDO TS%d · ABIERTO",
+    "text.scanFitFFT": "AJUSTAR FFT"
   }
 }

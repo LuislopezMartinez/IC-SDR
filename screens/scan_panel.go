@@ -586,8 +586,8 @@ func scanFitSpan(minimumHz, maximumHz int64) int64 {
 }
 
 func scanFitButtonBounds(x, y, w float32) rl.Rectangle {
-	width := min(float32(210), max(float32(150), w-24))
-	return rl.Rectangle{X: x + (w-width)/2, Y: y + 8, Width: width, Height: 26}
+	width := min(float32(142), max(float32(1), w-16))
+	return rl.Rectangle{X: x + 8, Y: y + 8, Width: width, Height: 24}
 }
 
 func scanEdgeTagBounds(side, row int, x, y, w float32) rl.Rectangle {
@@ -736,12 +736,12 @@ func formatScanDistance(distanceHz int64) string {
 }
 
 func drawScanFitButton(bounds rl.Rectangle) {
-	background := rl.Color{R: 12, G: 72, B: 100, A: 238}
+	background := rl.Color{R: 12, G: 72, B: 100, A: 180}
 	rl.DrawRectangleRounded(bounds, .22, 7, background)
 	rl.DrawRectangleRoundedLinesEx(bounds, .22, 7, 1, colors.cyan)
-	text := "AJUSTAR FFT AL SEGMENTO"
+	text := i18n.Display(i18n.Source("text.scanFitFFT"))
 	measured := simpleui.MeasureTextStyled(text, 10, simpleui.FontSemiBold)
-	simpleui.DrawTextStyled(text, bounds.X+(bounds.Width-measured.X)/2, bounds.Y+8, 10, simpleui.FontSemiBold, simpleui.EnsureTextContrast(colors.text, background))
+	simpleui.DrawTextStyled(text, bounds.X+(bounds.Width-measured.X)/2, bounds.Y+7, 10, simpleui.FontSemiBold, simpleui.EnsureTextContrast(colors.text, background))
 }
 func (p *ScanPanel) drawCompact(x, y float32) {
 	bounds := rl.Rectangle{X: x, Y: y, Width: 315, Height: 28}

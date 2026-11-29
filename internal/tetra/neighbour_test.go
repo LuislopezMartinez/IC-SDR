@@ -64,3 +64,35 @@ func TestParseNeighbourFrequencyExtension(t *testing.T) {
 		t.Fatalf("frequency=%d, want 402506250", cell.FrequencyHz)
 	}
 }
+
+func TestMACSysinfoWithoutServiceDetailsRemainsUsable(t *testing.T) {
+	bits := make([]byte, 124)
+	putBits(bits, 0, 2, 2)     // MAC-SYSINFO
+	putBits(bits, 2, 2, 0)     // subtype
+	putBits(bits, 4, 12, 3666) // main carrier
+	putBits(bits, 16, 4, 3)    // frequency band
+	putBits(bits, 20, 2, 0)    // frequency offset
+	putBits(bits, 112, 12, 0)  // no advertised service details
+
+	network, ok := parseMACSysinfo(bits)
+	if !ok || !network.Valid || network.DownlinkHz != 391_650_000 {
+		t.Fatalf("network=%#v ok=%v", network, ok)
+	}
+}
+
+func TestMACSysinfoResolvesPreviouslyUnknownNeighbourFrequency(t *testing.T) {
+	d := &Decoder{neighbours: map[uint8]Neighbour{
+		7: {CellID: 7, Carrier: 3666},
+	}}
+	bits := make([]byte, 124)
+	putBits(bits, 0, 2, 2)
+	putBits(bits, 2, 2, 0)
+	putBits(bits, 4, 12, 3666)
+	putBits(bits, 16, 4, 3)
+
+	d.processMACPayloadLocked(bits, 0)
+	cell := d.neighbours[7]
+	if cell.FrequencyHz != 391_650_000 || cell.FrequencyBand != 3 {
+		t.Fatalf("unresolved neighbour after SYSINFO: %#v", cell)
+	}
+}
