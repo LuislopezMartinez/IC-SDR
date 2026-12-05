@@ -11,10 +11,10 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
-	"syscall"
 	"unsafe"
 
 	"github.com/ebitengine/purego"
+	"golang.org/x/sys/windows"
 )
 
 const (
@@ -24,8 +24,8 @@ const (
 )
 
 type soapyAPI struct {
-	core, vendor, module   syscall.Handle
-	dependencies           []syscall.Handle
+	core, vendor, module   windows.Handle
+	dependencies           []windows.Handle
 	loadModule             func(string) uintptr
 	enumerate              func(string, *uintptr) uintptr
 	enumerateClear         func(uintptr, uintptr)
@@ -187,7 +187,7 @@ func hasSoapyModule(root, driver string) bool {
 	return err == nil
 }
 
-func openSoapyCandidate(config Config) (result *soapyDevice, err error) {
+func openSoapyCandidate(config Config) (_ *soapyDevice, err error) {
 	config.trace(i18n.Source("text.4b60d3b38649"), config.Driver)
 	api, err := loadSoapy(config)
 	if err != nil {
@@ -231,7 +231,7 @@ func openSoapyCandidate(config Config) (result *soapyDevice, err error) {
 	if nativeRate > config.SampleRate {
 		bufferSamples = int(math.Ceil(float64(config.FFTSize)*nativeRate/config.SampleRate)) + 64
 	}
-	result = &soapyDevice{api: api, device: device, driver: config.Driver, serial: config.Serial, buffer: make([]float32, bufferSamples*2), nativeRate: nativeRate}
+	result := &soapyDevice{api: api, device: device, driver: config.Driver, serial: config.Serial, buffer: make([]float32, bufferSamples*2), nativeRate: nativeRate}
 	defer func() {
 		if err != nil {
 			result.close()
@@ -280,13 +280,15 @@ func openSoapyCandidate(config Config) (result *soapyDevice, err error) {
 }
 
 func loadSoapy(config Config) (*soapyAPI, error) {
+	// An absolute path alone does not search the DLL's directory for its dependencies.
+	const loadFlags = windows.LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | windows.LOAD_LIBRARY_SEARCH_DEFAULT_DIRS
 	root, err := filepath.Abs(config.RuntimeRoot)
 	if err != nil {
 		return nil, err
 	}
 	corePath := filepath.Join(root, "bin", "SoapySDR.dll")
 	config.trace(i18n.Source("text.bc4e5a652327"), config.Driver, corePath)
-	core, err := syscall.LoadLibrary(corePath)
+	core, err := windows.LoadLibraryEx(corePath, 0, loadFlags)
 	if err != nil {
 		return nil, fmt.Errorf(i18n.Source("text.415376b5d3b0"), corePath, err)
 	}
@@ -296,7 +298,7 @@ func loadSoapy(config Config) (*soapyAPI, error) {
 	if config.Driver == "sdrplay" {
 		vendorPath := filepath.Join(os.Getenv("ProgramFiles"), "SDRplay", i18n.Source("text.c8e5998f6a39"), "x64", "sdrplay_api.dll")
 		config.trace(i18n.Source("text.70f3f1e0d5a1"), vendorPath)
-		api.vendor, err = syscall.LoadLibrary(vendorPath)
+		api.vendor, err = windows.LoadLibrary(vendorPath)
 		if err != nil {
 			api.close()
 			return nil, fmt.Errorf(i18n.Source("text.58136254d6d7"), vendorPath, err)
@@ -309,7 +311,7 @@ func loadSoapy(config Config) (*soapyAPI, error) {
 		for _, name := range []string{"libusb-1.0.dll", "rtlsdr.dll"} {
 			dependencyPath := filepath.Join(root, "bin", name)
 			config.trace(i18n.Source("text.4a6e591a09c9"), dependencyPath)
-			handle, loadErr := syscall.LoadLibrary(dependencyPath)
+			handle, loadErr := windows.LoadLibraryEx(dependencyPath, 0, loadFlags)
 			if loadErr != nil {
 				api.close()
 				return nil, fmt.Errorf(i18n.Source("text.5422deaa347c"), name, loadErr)
@@ -321,7 +323,7 @@ func loadSoapy(config Config) (*soapyAPI, error) {
 		moduleName = "HackRFSupport.dll"
 		for _, name := range []string{"libusb-1.0.dll", "pthreadVC3.dll", "hackrf.dll"} {
 			dependencyPath := filepath.Join(root, "bin", name)
-			handle, loadErr := syscall.LoadLibrary(dependencyPath)
+			handle, loadErr := windows.LoadLibraryEx(dependencyPath, 0, loadFlags)
 			if loadErr != nil {
 				api.close()
 				return nil, fmt.Errorf(i18n.Source("text.ddeb9d145739"), name, loadErr)
@@ -332,7 +334,7 @@ func loadSoapy(config Config) (*soapyAPI, error) {
 		moduleName = "airspySupport.dll"
 		for _, name := range []string{"libusb-1.0.dll", "pthreadVSE2.dll", "airspy.dll"} {
 			dependencyPath := filepath.Join(root, "bin", name)
-			handle, loadErr := syscall.LoadLibrary(dependencyPath)
+			handle, loadErr := windows.LoadLibraryEx(dependencyPath, 0, loadFlags)
 			if loadErr != nil {
 				api.close()
 				return nil, fmt.Errorf("load Airspy dependency %s: %w", name, loadErr)
@@ -710,19 +712,19 @@ func (api *soapyAPI) consume(pointer uintptr) string {
 
 func (api *soapyAPI) close() {
 	if api.module != 0 {
-		syscall.FreeLibrary(api.module)
+		windows.FreeLibrary(api.module)
 		api.module = 0
 	}
 	if api.core != 0 {
-		syscall.FreeLibrary(api.core)
+		windows.FreeLibrary(api.core)
 		api.core = 0
 	}
 	if api.vendor != 0 {
-		syscall.FreeLibrary(api.vendor)
+		windows.FreeLibrary(api.vendor)
 		api.vendor = 0
 	}
 	for index := len(api.dependencies) - 1; index >= 0; index-- {
-		syscall.FreeLibrary(api.dependencies[index])
+		windows.FreeLibrary(api.dependencies[index])
 	}
 	api.dependencies = nil
 }

@@ -1,10 +1,23 @@
 [CmdletBinding()]
 param(
     [switch]$SkipTests,
-    [string]$Version = '0.30.3'
+    [string]$Version = '0.30.4'
 )
 
 $ErrorActionPreference = 'Stop'
+$goExecutable = (Get-Command go.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+if (-not $goExecutable) {
+    $goExecutable = @(
+        (Join-Path $PSScriptRoot '.go-toolchain\go\bin\go.exe')
+        (Join-Path $env:LOCALAPPDATA 'Programs\Go\bin\go.exe')
+        (Join-Path $env:ProgramFiles 'Go\bin\go.exe')
+    ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+}
+if (-not $goExecutable) {
+    throw 'No se encuentra go.exe. Instale Go o agregue su carpeta bin al PATH.'
+}
+Write-Host "Compilador Go: $goExecutable"
+
 $projectRoot = [System.IO.Path]::GetFullPath($PSScriptRoot)
 $distRoot = [System.IO.Path]::GetFullPath((Join-Path $projectRoot 'dist\IC-SDR-Go'))
 $expectedDist = [System.IO.Path]::GetFullPath((Join-Path $projectRoot 'dist\IC-SDR-Go'))
@@ -206,7 +219,7 @@ if (Test-Path -LiteralPath $distRoot) {
 New-Item -ItemType Directory -Path $distRoot -Force | Out-Null
 
 if (-not $SkipTests) {
-    & go test ./...
+    & $goExecutable test ./...
     if ($LASTEXITCODE -ne 0) { throw 'Los tests han fallado.' }
 }
 
@@ -224,9 +237,9 @@ if ($null -ne $gitCommand) {
 $Revision = $Revision.Trim()
 $BuildDate = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')
 $applicationLdFlags = "-s -w -H=windowsgui -X go-zero/internal/buildinfo.Version=$Version -X go-zero/internal/buildinfo.Revision=$Revision -X go-zero/internal/buildinfo.BuildDate=$BuildDate"
-& go build -trimpath -ldflags $applicationLdFlags -o $exePath .
+& $goExecutable build -trimpath -ldflags $applicationLdFlags -o $exePath .
 if ($LASTEXITCODE -ne 0) { throw 'No se pudo compilar IC-SDR-Go.exe.' }
-& go build -trimpath -ldflags "-s -w -H=windowsgui" -o $updaterPath ./cmd/updater
+& $goExecutable build -trimpath -ldflags "-s -w -H=windowsgui" -o $updaterPath ./cmd/updater
 if ($LASTEXITCODE -ne 0) { throw 'No se pudo compilar IC-SDR-Updater.exe.' }
 
 $copies = @(

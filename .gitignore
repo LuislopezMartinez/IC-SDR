@@ -22,4 +22,5 @@ DATA/config/satellite-station.json
 .DS_Store
 Thumbs.db
 *.tmp
+/.go-toolchain/
 *.log

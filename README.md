@@ -2,7 +2,7 @@
 
 **SDR multimodo para Windows, programado en Go para ofrecer la máxima eficiencia.**
 
-**Versión actual: [v0.30.3](https://github.com/LuislopezMartinez/IC-SDR/releases/tag/v0.30.3)**
+**Versión actual: [v0.30.4](https://github.com/LuislopezMartinez/IC-SDR/releases/tag/v0.30.4)**
 
 IC-SDR reúne recepción, demodulación, análisis de espectro y decodificación de señales digitales en una interfaz de escritorio diseñada para el uso diario.
 
@@ -60,6 +60,13 @@ IC-SDR integra herramientas para recibir y visualizar:
 | Visor web en el móvil | Grabador y audio en directo |
 | --- | --- |
 | <img src="docs/images/ic-sdr-web-movil-00.jpeg" alt="Frecuencia y espectro de IC-SDR en el móvil" width="320"> | <img src="docs/images/ic-sdr-web-movil-01.jpeg" alt="Grabador y audio en directo de IC-SDR en el móvil" width="320"> |
+
+## Novedades de v0.30.4
+
+- El portable busca en la carpeta de SoapySDR las dependencias incluidas con sus DLL.
+- Si falla la inicialización de la captura, el receptor se libera para permitir un nuevo intento.
+- `compilar.bat` puede usar Go desde las rutas habituales de Windows o desde `.go-toolchain`, además del `PATH`.
+- Corregida la traducción italiana de «indicativo».
 
 ## Novedades de v0.30.3
 
